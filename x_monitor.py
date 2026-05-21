@@ -1,0 +1,43 @@
+import requests
+import time
+
+PUSHPLUS_TOKEN = "REPLACE_TOKEN"
+MONITOR_LIST = [("alpha123cc", [])]
+CHECK_INTERVAL = 300
+last_tweet = {}
+
+def pushplus_send(title, content):
+    url = "https://www.pushplus.plus/send"
+    data = {
+        "token": PUSHPLUS_TOKEN,
+        "title": title,
+        "content": content,
+        "template": "html"
+    }
+    requests.post(url, data=data)
+
+def get_x_tweet(username):
+    try:
+        api = f"https://api.twitterapi.io/twitter/user/tweets?username={username}&limit=1"
+        res = requests.get(api, timeout=15)
+        data = res.json()
+        t = data["data"][0]
+        return {
+            "id": t["id"],
+            "text": t["text"],
+            "link": f"https://x.com/{username}/status/{t['id']}"
+        }
+    except Exception as e:
+        print(f"[{username}] 异常: {e}")
+        return None
+
+if __name__ == "__main__":
+    print("监控 alpha123cc 启动")
+    t = get_x_tweet("alpha123cc")
+    if t: last_tweet["alpha123cc"] = t["id"]
+    while True:
+        t = get_x_tweet("alpha123cc")
+        if t and t["id"] != last_tweet["alpha123cc"]:
+            last_tweet["alpha123cc"] = t["id"]
+            pushplus_send("【X更新】alpha123cc 新推文", f"<p>{t['text']}</p><p>{t['link']}</p>")
+        time.sleep(CHECK_INTERVAL)
