@@ -2,7 +2,7 @@ import requests
 import time
 import os
 
-# 从GitHub环境变量读取Token（必须这样写才生效）
+# 从GitHub环境变量读取Token
 PUSHPLUS_TOKEN = os.getenv("PUSHPLUS_TOKEN")
 MONITOR_LIST = [("alpha123cc", [])]
 CHECK_INTERVAL = 300
@@ -35,8 +35,6 @@ def get_x_tweet(username):
 
 if __name__ == "__main__":
     print("监控 alpha123cc 启动")
-    # 测试推送（改完立刻发一条测试消息）
-    pushplus_send("✅监控测试成功", "Token配置正常，开始监控alpha123cc")
     t = get_x_tweet("alpha123cc")
     if t: last_tweet["alpha123cc"] = t["id"]
     while True:
